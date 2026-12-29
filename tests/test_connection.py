@@ -243,3 +243,14 @@ class DbshellTests(TestCase):
         self.assertNotIn("s3cret!", " ".join(args))
         self.assertNotIn("-p", args)
         self.assertIsNone(env)
+
+    def test_empty_or_missing_name_raises_improperly_configured(self):
+        for bad_name in ("", "   ", None):
+            with self.assertRaisesRegex(ImproperlyConfigured, "NAME"):
+                self.args(NAME=bad_name)
+
+        wrapper = make_wrapper(NAME="sample")
+        settings = dict(wrapper.settings_dict)
+        settings.pop("NAME", None)
+        with self.assertRaisesRegex(ImproperlyConfigured, "NAME"):
+            wrapper.client.settings_to_cmd_args_env(settings, [])
